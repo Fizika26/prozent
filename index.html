@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Проценты — Онлайн урок</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #080b14;
+  --s1: #0d1120;
+  --s2: #131729;
+  --card: #181d30;
+  --border: #242840;
+  --p: #5b6ef5;
+  --p2: #7c8fff;
+  --y: #fbbf24;
+  --g: #22d3a0;
+  --r: #f4566a;
+  --t: #e2e6ff;
+  --m: #636880;
+  --white: #ffffff;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:var(--bg);
+  color:var(--t);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ─── PROGRESS BAR ─── */
+#progress-bar{
+  position:fixed;top:0;left:0;right:0;z-index:999;
+  height:3px;background:rgba(255,255,255,.06);
+}
+#progress-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--p),var(--g));
+  width:0%;transition:width .4s ease;
+}
+
+/* ─── TOP NAV ─── */
+.topnav{
+  position:sticky;top:3px;z-index:200;
+  background:rgba(8,11,20,.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 1.5rem;
+  height:52px;gap:0;
+  overflow-x:auto;
+}
+.topnav-title{
+  font-family:'Unbounded',sans-serif;
+  font-size:.7rem;font-weight:700;
+  color:var(--p2);letter-spacing:.04em;
+  white-space:nowrap;margin-right:2rem;flex-shrink:0;
+}
+.topnav a{
+  display:flex;align-items:center;gap:.4rem;
+  padding:.6rem .9rem;
+  font-size:.72rem;font-weight:600;
+  text-decoration:none;color:var(--m);
+  border-bottom:2px solid transparent;
+  white-space:nowrap;transition:color .15s,border-color .15s;
+}
+.topnav a:hover,.topnav a.active{color:var(--t);border-bottom-color:var(--p);}
+
+/* ─── SCORE BADGE ─── */
+.score-badge{
+  margin-left:auto;flex-shrink:0;
+  background:rgba(91,110,245,.15);
+  border:1px solid rgba(91,110,245,.35);
+  border-radius:100px;
+  padding:.3rem .9rem;
+  font-size:.75rem;font-weight:700;
+  color:var(--p2);white-space:nowrap;
+}
+
+/* ─── SECTIONS ─── */
+.page{max-width:820px;margin:0 auto;padding:4rem 1.25rem;}
+
+.sec-label{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-size:.65rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.12em;
+  color:var(--m);margin-bottom:1.2rem;
+}
+.sec-label::before{
+  content:'';display:block;
+  width:18px;height:2px;
+  background:var(--p);border-radius:2px;
+}
+
+h2.title{
+  font-family:'Unbounded',sans-serif;
+  font-size:clamp(1.6rem,4.5vw,2.4rem);
+  font-weight:900;line-height:1.15;
+  margin-bottom:1rem;color:var(--white);
+}
+
+p.lead{color:var(--m);line-height:1.8;font-size:.95rem;margin-bottom:1.25rem;}
+
+.divider{
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--border) 30%,var(--border) 70%,transparent);
+  margin:0;
+}
+
+/* ─── FORMULA CARDS ─── */
+.formula-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem;margin:1.5rem 0;}
+
+.fc{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:1.25rem;
+  cursor:pointer;
+  transition:border-color .2s,transform .15s;
+  position:relative;overflow:hidden;
+}
+.fc::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at top left,rgba(91,110,245,.12),transparent 60%);
+  opacity:0;transition:opacity .2s;pointer-events:none;
+}
+.fc:hover{border-color:var(--p);transform:translateY(-2px);}
+.fc:hover::after{opacity:1;}
+.fc.y-card{border-color:rgba(251,191,36,.25);}
+.fc.y-card::after{background:radial-gradient(circle at top left,rgba(251,191,36,.1),transparent 60%);}
+.fc.y-card:hover{border-color:var(--y);}
+.fc.g-card{border-color:rgba(34,211,160,.25);}
+.fc.g-card::after{background:radial-gradient(circle at top left,rgba(34,211,160,.1),transparent 60%);}
+.fc.g-card:hover{border-color:var(--g);}
+
+.fc .fc-tag{
+  font-size:.62rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.1em;
+  color:var(--m);margin-bottom:.6rem;
+}
+.fc .fc-formula{
+  font-family:'Unbounded',sans-serif;
+  font-size:1.05rem;font-weight:700;
+  color:var(--white);line-height:1.3;
+  margin-bottom:.5rem;
+}
+.fc .fc-formula .hl{color:var(--p2);}
+.fc .fc-formula .yl{color:var(--y);}
+.fc .fc-formula .gl{color:var(--g);}
+.fc .fc-desc{font-size:.78rem;color:var(--m);line-height:1.6;}
+
+/* ─── INTERACTIVE: FRACTION↔PERCENT SLIDER ─── */
+.frac-table{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+  gap:.6rem;margin-top:1.5rem;
+}
+.frac-cell{
+  background:var(--card);
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:.9rem .75rem;
+  text-align:center;
+  cursor:pointer;
+  transition:all .15s;
+  user-select:none;
+}
+.frac-cell:hover{border-color:var(--p);background:rgba(91,110,245,.1);}
+.frac-cell.revealed{border-color:var(--g);background:rgba(34,211,160,.08);}
+.frac-cell .fc-top{font-size:.9rem;font-weight:700;color:var(--white);margin-bottom:.25rem;}
+.frac-cell .fc-bot{font-size:.8rem;color:var(--g);font-weight:600;min-height:1.2em;}
+.frac-cell .hint{font-size:.62rem;color:var(--m);margin-top:.2rem;}
+
+/* ─── INTERACTIVE: PERCENT VISUALIZER ─── */
+.vis-block{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:1.5rem;
+  margin:1.5rem 0;
+}
+.vis-controls{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-bottom:1.25rem;}
+.vis-controls label{font-size:.8rem;color:var(--m);font-weight:600;}
+input[type=range]{
+  accent-color:var(--p);
+  width:160px;cursor:pointer;
+}
+.num-input{
+  background:var(--s2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--t);
+  padding:.35rem .7rem;
+  font-size:.88rem;width:80px;
+  font-family:'Inter',sans-serif;
+}
+.num-input:focus{outline:none;border-color:var(--p);}
+.pct-big{
+  font-family:'Unbounded',sans-serif;
+  font-size:2.5rem;font-weight:900;color:var(--p2);
+  margin-bottom:.75rem;
+}
+.grid100{
+  display:grid;
+  grid-template-columns:repeat(20,1fr);
+  gap:2px;margin-bottom:.9rem;
+}
+.gc{
+  aspect-ratio:1;border-radius:2px;
+  background:var(--border);
+  transition:background .04s;
+}
+.gc.on{background:var(--p);}
+.vis-ans{
+  font-size:1.1rem;font-weight:700;
+  color:var(--y);
+}
+
+/* ─── DRAG-AND-DROP: formula builder ─── */
+.builder-wrap{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:1.5rem;
+  margin:1.5rem 0;
+}
+.builder-title{font-size:.82rem;font-weight:700;color:var(--m);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.08em;}
+.build-problem{font-size:1rem;line-height:1.7;margin-bottom:1rem;color:var(--t);}
+.drop-slots{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;}
+.slot{
+  min-width:80px;height:40px;
+  border:2px dashed var(--border);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;font-weight:700;
+  color:var(--m);
+  transition:border-color .2s,background .2s;
+  cursor:pointer;
+  user-select:none;
+}
+.slot.filled{border-style:solid;border-color:var(--p);color:var(--p2);background:rgba(91,110,245,.1);}
+.slot.correct{border-color:var(--g);color:var(--g);background:rgba(34,211,160,.1);}
+.slot.wrong{border-color:var(--r);color:var(--r);background:rgba(244,86,106,.1);}
+.slot-op{font-size:1.1rem;color:var(--m);font-weight:700;}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem;}
+.chip{
+  padding:.45rem .9rem;
+  background:var(--s2);
+  border:1.5px solid var(--border);
+  border-radius:8px;
+  font-size:.85rem;font-weight:700;
+  cursor:pointer;color:var(--t);
+  transition:all .15s;user-select:none;
+}
+.chip:hover:not(.used){border-color:var(--p);background:rgba(91,110,245,.15);}
+.chip.used{opacity:.3;pointer-events:none;}
+.build-feedback{font-size:.85rem;font-weight:600;margin-top:.5rem;min-height:1.2em;}
+.build-feedback.ok{color:var(--g);}
+.build-feedback.err{color:var(--r);}
+.build-btns{display:flex;gap:.6rem;margin-top:.75rem;}
+
+/* ─── STEP SOLVER ─── */
+.step-solver{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  overflow:hidden;
+  margin:1.5rem 0;
+}
+.solver-problem{
+  padding:1.25rem 1.5rem;
+  background:var(--s2);
+  border-bottom:1px solid var(--border);
+  font-size:1rem;font-weight:600;color:var(--white);
+  line-height:1.6;
+}
+.solver-steps{padding:1.25rem 1.5rem;}
+.sstep{
+  display:flex;gap:.9rem;align-items:flex-start;
+  padding:.75rem 0;
+  border-bottom:1px solid var(--border);
+  opacity:0;transform:translateY(8px);
+  transition:opacity .3s ease,transform .3s ease;
+}
+.sstep:last-child{border-bottom:none;}
+.sstep.show{opacity:1;transform:translateY(0);}
+.sstep-n{
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(91,110,245,.2);
+  border:1.5px solid var(--p);
+  color:var(--p2);font-size:.75rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:.1rem;
+}
+.sstep-body h4{font-size:.9rem;font-weight:700;color:var(--white);margin-bottom:.2rem;}
+.sstep-body p{font-size:.8rem;color:var(--m);margin:0;}
+.sstep-body .calc{
+  display:inline-block;margin-top:.35rem;
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:6px;padding:.25rem .6rem;
+  font-size:.82rem;font-weight:700;color:var(--y);font-family:'Unbounded',sans-serif;
+}
+.solver-btn{
+  margin:1.25rem 1.5rem;
+  display:flex;gap:.6rem;flex-wrap:wrap;
+}
+
+/* ─── INPUT TASKS ─── */
+.task-block{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:1.25rem 1.5rem;
+  margin-bottom:.75rem;
+  position:relative;
+}
+.task-diff{
+  position:absolute;top:1rem;right:1rem;
+  font-size:.62rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.08em;
+  padding:.2rem .55rem;border-radius:100px;
+}
+.diff-e{background:rgba(34,211,160,.15);color:var(--g);}
+.diff-m{background:rgba(251,191,36,.15);color:var(--y);}
+.diff-h{background:rgba(244,86,106,.15);color:var(--r);}
+.task-q{font-size:.95rem;font-weight:600;color:var(--white);margin-bottom:1rem;line-height:1.65;padding-right:60px;}
+.task-input-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;}
+.task-input{
+  background:var(--s2);
+  border:1.5px solid var(--border);
+  border-radius:8px;
+  color:var(--t);
+  padding:.5rem .8rem;
+  font-size:.95rem;font-weight:700;
+  font-family:'Unbounded',sans-serif;
+  width:110px;transition:border-color .15s;
+}
+.task-input:focus{outline:none;border-color:var(--p);}
+.task-input.ok{border-color:var(--g);color:var(--g);}
+.task-input.err{border-color:var(--r);color:var(--r);}
+.task-unit{font-size:.82rem;color:var(--m);font-weight:600;}
+.task-fb{font-size:.8rem;font-weight:600;margin-top:.6rem;min-height:1em;}
+.task-fb.ok{color:var(--g);}
+.task-fb.err{color:var(--r);}
+
+/* ─── MATCHING GAME ─── */
+.match-wrap{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:1.5rem;
+  margin:1.5rem 0;
+}
+.match-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.75rem 1.5rem;
+  margin-top:1.25rem;
+}
+.match-col{display:flex;flex-direction:column;gap:.5rem;}
+.match-item{
+  padding:.7rem 1rem;
+  background:var(--s2);
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  font-size:.88rem;font-weight:600;
+  cursor:pointer;
+  transition:all .15s;
+  user-select:none;
+  text-align:center;
+}
+.match-item:hover:not(.done){border-color:var(--p);background:rgba(91,110,245,.1);}
+.match-item.selected{border-color:var(--y);background:rgba(251,191,36,.1);color:var(--y);}
+.match-item.done.matched{border-color:var(--g);background:rgba(34,211,160,.1);color:var(--g);}
+.match-item.done.wrong{border-color:var(--r);background:rgba(244,86,106,.08);animation:shake .3s;}
+.match-score{margin-top:1rem;font-size:.85rem;font-weight:700;color:var(--p2);}
+
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* ─── SPEED ROUND ─── */
+.speed-wrap{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:1.5rem;
+  margin:1.5rem 0;
+  text-align:center;
+}
+.speed-timer{
+  font-family:'Unbounded',sans-serif;
+  font-size:2rem;font-weight:900;
+  color:var(--y);margin-bottom:.5rem;
+}
+.speed-q{
+  font-size:1.2rem;font-weight:700;
+  color:var(--white);margin:1rem 0;
+  min-height:2.5rem;
+}
+.speed-opts{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:.6rem;max-width:380px;margin:0 auto 1rem;
+}
+.speed-opt{
+  padding:.7rem;
+  background:var(--s2);
+  border:1.5px solid var(--border);
+  border-radius:10px;
+  font-size:.95rem;font-weight:700;
+  cursor:pointer;color:var(--t);
+  transition:all .12s;
+}
+.speed-opt:hover:not(:disabled){border-color:var(--p);background:rgba(91,110,245,.12);}
+.speed-opt.c{border-color:var(--g);background:rgba(34,211,160,.1);color:var(--g);}
+.speed-opt.w{border-color:var(--r);background:rgba(244,86,106,.08);color:var(--r);}
+.speed-info{font-size:.82rem;color:var(--m);margin-bottom:1rem;}
+.speed-result{display:none;}
+.speed-result.show{display:block;}
+.speed-result .big{
+  font-family:'Unbounded',sans-serif;
+  font-size:2.5rem;font-weight:900;color:var(--white);margin:.5rem 0;
+}
+
+/* ─── BUTTONS ─── */
+.btn{
+  background:var(--p);color:#fff;
+  border:none;border-radius:9px;
+  padding:.6rem 1.2rem;
+  font-size:.82rem;font-weight:700;
+  cursor:pointer;
+  transition:opacity .15s,transform .1s;
+  font-family:'Inter',sans-serif;
+}
+.btn:hover:not(:disabled){opacity:.85;transform:translateY(-1px);}
+.btn:disabled{opacity:.35;cursor:not-allowed;}
+.btn.ghost{background:transparent;border:1.5px solid var(--border);color:var(--m);}
+.btn.sm{padding:.45rem .9rem;font-size:.75rem;}
+.btn.g{background:var(--g);color:#000;}
+.btn.y{background:var(--y);color:#000;}
+
+/* ─── FINAL SCORE ─── */
+.final-wrap{
+  text-align:center;
+  padding:3rem 1rem 5rem;
+  display:none;
+}
+.final-wrap.show{display:block;}
+.final-emoji{font-size:4rem;margin-bottom:1rem;}
+.final-title{
+  font-family:'Unbounded',sans-serif;
+  font-size:2rem;font-weight:900;color:var(--white);
+  margin-bottom:.5rem;
+}
+.final-sub{color:var(--m);font-size:.95rem;line-height:1.7;}
+.final-score-big{
+  font-family:'Unbounded',sans-serif;
+  font-size:3.5rem;font-weight:900;
+  background:linear-gradient(135deg,var(--p2),var(--g));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;margin:1.5rem 0 .5rem;
+}
+
+/* ─── MISC ─── */
+.tag-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.75rem;}
+.tag{
+  display:inline-flex;align-items:center;gap:.35rem;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:100px;padding:.3rem .85rem;
+  font-size:.72rem;font-weight:600;color:var(--m);
+}
+
+canvas{display:block;margin:0 auto;}
+
+@media(max-width:600px){
+  .grid100{grid-template-columns:repeat(10,1fr);}
+  .match-grid{grid-template-columns:1fr;}
+  .speed-opts{grid-template-columns:1fr 1fr;}
+  .formula-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"><div id="progress-fill"></div></div>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <span class="topnav-title">% ПРОЦЕНТЫ</span>
+  <a href="#theory">Теория</a>
+  <a href="#formulas">Формулы</a>
+  <a href="#practice">Примеры</a>
+  <a href="#tasks">Задачи</a>
+  <a href="#speed">Спринт</a>
+  <span class="score-badge">⭐ <span id="total-score">0</span> очков</span>
+</nav>
+
+<!-- ═══════════════════════════════════ THEORY ═══ -->
+<section id="theory" class="page">
+  <div class="sec-label">Теория</div>
+  <h2 class="title">Что такое процент?</h2>
+
+  <p class="lead">
+    <strong style="color:#fff">Процент</strong> — это одна <strong style="color:var(--p2)">сотая</strong> часть целого.
+    Знак <strong style="color:var(--y);font-size:1.15em">%</strong> читается «процент» и означает «÷ 100».
+  </p>
+
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin:1.25rem 0;text-align:center;">
+    <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--m);margin-bottom:.75rem;">Главное равенство</div>
+    <div style="font-family:'Unbounded',sans-serif;font-size:clamp(1.3rem,4vw,2rem);font-weight:900;color:#fff;line-height:1.5;">
+      1% &nbsp;=&nbsp; <span style="color:var(--p2)">1/100</span> &nbsp;=&nbsp; <span style="color:var(--g)">0,01</span>
+    </div>
+  </div>
+
+  <!-- Fraction ↔ Percent Memory Game -->
+  <p class="lead" style="margin-top:1.5rem">
+    Нажимай на карточки — угадай, сколько процентов. Запомни эти «красивые» значения:
+  </p>
+  <div class="frac-table" id="frac-table"></div>
+  <div style="margin-top:.75rem;font-size:.78rem;color:var(--m);">
+    Открыто: <span id="frac-opened">0</span>/8 &nbsp;·&nbsp; <span id="frac-pts" style="color:var(--p2)">+0 очков</span>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════ FORMULAS ═══ -->
+<section id="formulas" class="page">
+  <div class="sec-label">Формулы</div>
+  <h2 class="title">Три формулы — три задачи</h2>
+
+  <div class="formula-row">
+    <div class="fc">
+      <div class="fc-tag">Формула 1 · найти часть</div>
+      <div class="fc-formula"><span class="hl">Часть</span> = Целое × P ÷ 100</div>
+      <div class="fc-desc">«Сколько это P% от числа?»<br>Пример: 20% от 150 = 150×20÷100 = <strong style="color:#fff">30</strong></div>
+    </div>
+    <div class="fc y-card">
+      <div class="fc-tag">Формула 2 · найти процент</div>
+      <div class="fc-formula"><span class="yl">P</span> = Часть ÷ Целое × 100</div>
+      <div class="fc-desc">«Какой % составляет часть?»<br>Пример: 30 из 40 = 30÷40×100 = <strong style="color:#fff">75%</strong></div>
+    </div>
+    <div class="fc g-card">
+      <div class="fc-tag">Формула 3 · найти целое</div>
+      <div class="fc-formula"><span class="gl">Целое</span> = Часть ÷ P × 100</div>
+      <div class="fc-desc">«Если известна часть и её %»<br>Пример: 18 = 30% → Целое = 18÷30×100 = <strong style="color:#fff">60</strong></div>
+    </div>
+  </div>
+
+  <!-- Drag formula builder -->
+  <div class="builder-wrap" id="builder">
+    <div class="builder-title">🧩 Собери формулу</div>
+    <div class="build-problem" id="build-q"></div>
+    <div class="drop-slots" id="drop-slots"></div>
+    <div class="chips" id="chips"></div>
+    <div class="build-feedback" id="build-fb"></div>
+    <div class="build-btns">
+      <button class="btn sm" onclick="checkBuild()">Проверить</button>
+      <button class="btn sm ghost" onclick="resetBuild()">Сбросить</button>
+      <button class="btn sm" id="next-build-btn" onclick="nextBuild()" style="display:none">Следующая →</button>
+    </div>
+  </div>
+
+  <!-- Visual percent calculator -->
+  <div class="vis-block">
+    <div style="font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--m);margin-bottom:1rem;font-weight:700;">🎨 Визуализатор</div>
+    <div class="vis-controls">
+      <label>Процент:&nbsp;</label>
+      <input type="range" id="vr" min="0" max="100" value="35" oninput="vis()">
+      <label>Число:&nbsp;</label>
+      <input type="number" class="num-input" id="vn" value="200" oninput="vis()">
+    </div>
+    <div class="pct-big" id="vpct">35%</div>
+    <div class="grid100" id="vgrid"></div>
+    <div class="vis-ans" id="vans"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════ PRACTICE (STEP SOLVER) ═══ -->
+<section id="practice" class="page">
+  <div class="sec-label">Разбор примеров</div>
+  <h2 class="title">Решаем по шагам</h2>
+  <p class="lead">Нажимай «Следующий шаг» — каждое действие появляется по очереди.</p>
+
+  <!-- Solver 1 -->
+  <div class="step-solver" id="sol1">
+    <div class="solver-problem">📦 Задача: В магазине 240 товаров. 35% из них — акционные. Сколько акционных товаров?</div>
+    <div class="solver-steps">
+      <div class="sstep" id="sol1-s1">
+        <div class="sstep-n">1</div>
+        <div class="sstep-body"><h4>Определяем тип задачи</h4><p>Знаем целое (240) и процент (35%) → ищем <strong style="color:#fff">часть</strong></p></div>
+      </div>
+      <div class="sstep" id="sol1-s2">
+        <div class="sstep-n">2</div>
+        <div class="sstep-body"><h4>Записываем формулу</h4><p>Часть = Целое × P ÷ 100</p><div class="calc">Часть = 240 × 35 ÷ 100</div></div>
+      </div>
+      <div class="sstep" id="sol1-s3">
+        <div class="sstep-n">3</div>
+        <div class="sstep-body"><h4>Считаем</h4><p>240 × 35 = 8400 &nbsp;→&nbsp; 8400 ÷ 100 = 84</p><div class="calc">Ответ: 84 товара</div></div>
+      </div>
+    </div>
+    <div class="solver-btn">
+      <button class="btn sm" id="sol1-btn" onclick="solverStep('sol1',3)">Следующий шаг →</button>
+    </div>
+  </div>
+
+  <!-- Solver 2 -->
+  <div class="step-solver" id="sol2">
+    <div class="solver-problem">🎓 Задача: Маша решила 34 задачи из 40. Какой процент правильных ответов?</div>
+    <div class="solver-steps">
+      <div class="sstep" id="sol2-s1">
+        <div class="sstep-n">1</div>
+        <div class="sstep-body"><h4>Тип задачи</h4><p>Знаем часть (34) и целое (40) → ищем <strong style="color:#fff">процент</strong></p></div>
+      </div>
+      <div class="sstep" id="sol2-s2">
+        <div class="sstep-n">2</div>
+        <div class="sstep-body"><h4>Формула</h4><p>P = Часть ÷ Целое × 100</p><div class="calc">P = 34 ÷ 40 × 100</div></div>
+      </div>
+      <div class="sstep" id="sol2-s3">
+        <div class="sstep-n">3</div>
+        <div class="sstep-body"><h4>Считаем</h4><p>34 ÷ 40 = 0,85 &nbsp;→&nbsp; 0,85 × 100 = 85</p><div class="calc">Ответ: 85%</div></div>
+      </div>
+    </div>
+    <div class="solver-btn">
+      <button class="btn sm" id="sol2-btn" onclick="solverStep('sol2',3)">Следующий шаг →</button>
+    </div>
+  </div>
+
+  <!-- Solver 3 -->
+  <div class="step-solver" id="sol3">
+    <div class="solver-problem">🏷️ Задача: Товар со скидкой 20% стоит 480 руб. Какова первоначальная цена?</div>
+    <div class="solver-steps">
+      <div class="sstep" id="sol3-s1">
+        <div class="sstep-n">1</div>
+        <div class="sstep-body"><h4>Анализ</h4><p>480 руб = (100−20)% = 80% от начальной цены. Знаем часть и %, ищем <strong style="color:#fff">целое</strong></p></div>
+      </div>
+      <div class="sstep" id="sol3-s2">
+        <div class="sstep-n">2</div>
+        <div class="sstep-body"><h4>Формула</h4><p>Целое = Часть ÷ P × 100</p><div class="calc">Целое = 480 ÷ 80 × 100</div></div>
+      </div>
+      <div class="sstep" id="sol3-s3">
+        <div class="sstep-n">3</div>
+        <div class="sstep-body"><h4>Считаем</h4><p>480 ÷ 80 = 6 &nbsp;→&nbsp; 6 × 100 = 600</p><div class="calc">Ответ: 600 рублей</div></div>
+      </div>
+    </div>
+    <div class="solver-btn">
+      <button class="btn sm" id="sol3-btn" onclick="solverStep('sol3',3)">Следующий шаг →</button>
+    </div>
+  </div>
+
+  <!-- Matching game -->
+  <div class="match-wrap" id="match-section">
+    <div style="font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--m);font-weight:700;margin-bottom:.5rem;">🔗 Соедини задачу с формулой</div>
+    <p style="font-size:.82rem;color:var(--m);">Нажми задачу слева, затем формулу справа.</p>
+    <div class="match-grid">
+      <div class="match-col" id="match-left"></div>
+      <div class="match-col" id="match-right"></div>
+    </div>
+    <div class="match-score" id="match-score"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════ TASKS ═══ -->
+<section id="tasks" class="page">
+  <div class="sec-label">Самостоятельная работа</div>
+  <h2 class="title">Задачи с вводом ответа</h2>
+  <p class="lead">Введи ответ и нажми Enter или кнопку «✓». За каждый правильный ответ — очки!</p>
+
+  <div id="tasks-list"></div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════ SPEED ROUND ═══ -->
+<section id="speed" class="page">
+  <div class="sec-label">Финальный раунд</div>
+  <h2 class="title">Спринт: 60 секунд</h2>
+  <p class="lead">Отвечай как можно быстрее. Каждый верный ответ = +10 очков. Ошибка = −5.</p>
+
+  <div class="speed-wrap">
+    <div class="speed-timer" id="speed-timer">60</div>
+    <div class="speed-info" id="speed-info">Нажми «Старт», чтобы начать</div>
+    <div class="speed-q" id="speed-q" style="display:none"></div>
+    <div class="speed-opts" id="speed-opts" style="display:none"></div>
+
+    <div class="speed-result" id="speed-result">
+      <div class="big" id="sr-score"></div>
+      <div style="color:var(--m);font-size:.88rem;" id="sr-detail"></div>
+    </div>
+
+    <div style="margin-top:1rem;display:flex;gap:.6rem;justify-content:center;">
+      <button class="btn y" id="speed-start-btn" onclick="startSpeed()">▶ Старт</button>
+    </div>
+  </div>
+
+  <!-- FINAL SCORE -->
+  <div class="final-wrap" id="final-block">
+    <div class="final-emoji" id="f-emoji">🏆</div>
+    <div class="final-title" id="f-title"></div>
+    <div class="final-score-big" id="f-score"></div>
+    <div class="final-sub" id="f-sub"></div>
+    <button class="btn" style="margin-top:1.5rem" onclick="location.reload()">Пройти снова</button>
+  </div>
+</section>
+
+<script>
+// ─── SCORE ───────────────────────────────────────────
+let totalScore = 0;
+function addScore(n){
+  totalScore = Math.max(0, totalScore + n);
+  document.getElementById('total-score').textContent = totalScore;
+  updateProgress();
+}
+function updateProgress(){
+  const fill = Math.min(100, totalScore / 3);
+  document.getElementById('progress-fill').style.width = fill + '%';
+}
+
+// ─── NAV ACTIVE ──────────────────────────────────────
+const navLinks = document.querySelectorAll('.topnav a');
+const secs = ['theory','formulas','practice','tasks','speed'];
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const id=e.target.id;
+      navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+id));
+    }
+  });
+},{rootMargin:'-35% 0px -55% 0px'});
+secs.forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el);});
+
+// ─── FRACTION MEMORY ─────────────────────────────────
+const fracData = [
+  {frac:'1/2', pct:'50%', dec:'0,5'},
+  {frac:'1/4', pct:'25%', dec:'0,25'},
+  {frac:'3/4', pct:'75%', dec:'0,75'},
+  {frac:'1/5', pct:'20%', dec:'0,2'},
+  {frac:'1/10',pct:'10%', dec:'0,1'},
+  {frac:'1/3', pct:'33,(3)%', dec:'0,333…'},
+  {frac:'2/5', pct:'40%', dec:'0,4'},
+  {frac:'1/8', pct:'12,5%', dec:'0,125'},
+];
+let fracOpened=0, fracPts=0;
+const ft = document.getElementById('frac-table');
+fracData.forEach((d,i)=>{
+  const cell = document.createElement('div');
+  cell.className='frac-cell';
+  cell.innerHTML=`<div class="fc-top">${d.frac}</div><div class="fc-bot" id="fb${i}"></div><div class="hint">нажми</div>`;
+  cell.onclick=()=>{
+    if(cell.classList.contains('revealed'))return;
+    cell.classList.add('revealed');
+    document.getElementById('fb'+i).textContent=d.pct;
+    cell.querySelector('.hint').textContent=d.dec;
+    fracOpened++;fracPts+=5;
+    document.getElementById('frac-opened').textContent=fracOpened;
+    document.getElementById('frac-pts').textContent='+'+fracPts+' очков';
+    addScore(5);
+  };
+  ft.appendChild(cell);
+});
+
+// ─── VISUALIZER ──────────────────────────────────────
+const vg=document.getElementById('vgrid');
+for(let i=0;i<100;i++){const c=document.createElement('div');c.className='gc';c.id='gv'+i;vg.appendChild(c);}
+function vis(){
+  const p=parseInt(document.getElementById('vr').value);
+  const n=parseFloat(document.getElementById('vn').value)||0;
+  document.getElementById('vpct').textContent=p+'%';
+  for(let i=0;i<100;i++)document.getElementById('gv'+i).className='gc'+(i<p?' on':'');
+  const r=(n*p/100);
+  document.getElementById('vans').textContent=p+'% от '+n+' = '+(Number.isInteger(r)?r:r.toFixed(2));
+}
+vis();
+
+// ─── FORMULA BUILDER ─────────────────────────────────
+const buildProblems = [
+  {q:'Тип 1: Нам нужно найти ЧАСТЬ. Расставь формулу:',slots:['Часть','=','?','×','?','÷','100'],answer:['Целое','P'],ops:['=','×','÷','100'],chips:['P','Целое','100','÷','Ответ','Целое²']},
+  {q:'Тип 2: Нам нужно найти ПРОЦЕНТ (P). Расставь формулу:',slots:['P','=','?','÷','?','×','100'],answer:['Часть','Целое'],ops:['=','÷','×','100'],chips:['Целое','Часть','50','×','Ответ','Дробь']},
+  {q:'Тип 3: Нам нужно найти ЦЕЛОЕ. Расставь формулу:',slots:['Целое','=','?','÷','?','×','100'],answer:['Часть','P'],ops:['=','÷','×','100'],chips:['P','Часть','100','÷','Ответ','Остаток']},
+];
+let buildIdx=0;
+const selectedChips=[];
+
+function renderBuild(){
+  const b=buildProblems[buildIdx];
+  document.getElementById('build-q').textContent=b.q;
+  const ss=document.getElementById('drop-slots');
+  ss.innerHTML='';
+  b.slots.forEach((s,i)=>{
+    if(s==='?'){
+      const slot=document.createElement('div');
+      slot.className='slot';slot.dataset.idx=i;slot.dataset.filledWith='';
+      slot.textContent='?';
+      slot.onclick=()=>removeFromSlot(slot);
+      ss.appendChild(slot);
+    } else {
+      const op=document.createElement('div');op.className='slot-op';op.textContent=s;ss.appendChild(op);
+    }
+  });
+  const cs=document.getElementById('chips');cs.innerHTML='';
+  b.chips.forEach(c=>{
+    const ch=document.createElement('div');ch.className='chip';ch.textContent=c;
+    ch.onclick=()=>fillSlot(ch,c);cs.appendChild(ch);
+  });
+  document.getElementById('build-fb').textContent='';
+  document.getElementById('build-fb').className='build-feedback';
+  document.getElementById('next-build-btn').style.display='none';
+}
+
+function fillSlot(chip,val){
+  if(chip.classList.contains('used'))return;
+  const slots=document.querySelectorAll('#drop-slots .slot:not(.filled)');
+  if(!slots.length)return;
+  slots[0].textContent=val;slots[0].classList.add('filled');slots[0].dataset.filledWith=val;
+  chip.classList.add('used');
+}
+
+function removeFromSlot(slot){
+  if(!slot.classList.contains('filled'))return;
+  const val=slot.dataset.filledWith;
+  document.querySelectorAll('#chips .chip').forEach(c=>{if(c.textContent===val&&c.classList.contains('used')){c.classList.remove('used');return;}});
+  slot.textContent='?';slot.classList.remove('filled','correct','wrong');slot.dataset.filledWith='';
+}
+
+function checkBuild(){
+  const b=buildProblems[buildIdx];
+  const slots=document.querySelectorAll('#drop-slots .slot');
+  const filled=[...slots].map(s=>s.dataset.filledWith);
+  let ok=true;
+  slots.forEach((s,i)=>{
+    const expected=b.answer[i];
+    if(s.dataset.filledWith===expected){s.classList.add('correct');}
+    else{s.classList.add('wrong');ok=false;}
+  });
+  const fb=document.getElementById('build-fb');
+  if(ok){
+    fb.textContent='✅ Верно! +15 очков';fb.className='build-feedback ok';addScore(15);
+    document.getElementById('next-build-btn').style.display=buildIdx<buildProblems.length-1?'inline-flex':'none';
+  } else {
+    fb.textContent='❌ Не совсем — посмотри на формулу ещё раз.';fb.className='build-feedback err';
+  }
+}
+
+function resetBuild(){
+  renderBuild();
+}
+
+function nextBuild(){
+  buildIdx++;renderBuild();
+}
+
+renderBuild();
+
+// ─── STEP SOLVER ─────────────────────────────────────
+const solverState={};
+function solverStep(id,total){
+  if(!solverState[id])solverState[id]=0;
+  solverState[id]++;
+  const n=solverState[id];
+  const el=document.getElementById(id+'-s'+n);
+  if(el)el.classList.add('show');
+  if(n>=total){
+    document.getElementById(id+'-btn').disabled=true;
+    document.getElementById(id+'-btn').textContent='✓ Разобрано';
+    addScore(10);
+  }
+}
+
+// ─── MATCHING ────────────────────────────────────────
+const matchPairs=[
+  {left:'Найти 30% от 200',right:'Часть = Целое × P ÷ 100'},
+  {left:'12 из 48 — это сколько %?',right:'P = Часть ÷ Целое × 100'},
+  {left:'18 = 45% от чего?',right:'Целое = Часть ÷ P × 100'},
+  {left:'Найти 7% от 1000',right:'Часть = Целое × P ÷ 100'},
+];
+let matchSelected=null,matchDone=0,matchCorrect=0;
+const matchLeft=document.getElementById('match-left');
+const matchRight=document.getElementById('match-right');
+const shuffledRight=[...matchPairs].sort(()=>Math.random()-.5);
+
+matchPairs.forEach((p,i)=>{
+  const l=document.createElement('div');
+  l.className='match-item';l.textContent=p.left;l.dataset.pair=i;l.dataset.side='left';
+  l.onclick=()=>matchClick(l,'left');matchLeft.appendChild(l);
+});
+shuffledRight.forEach((p,i)=>{
+  const r=document.createElement('div');
+  r.className='match-item';r.textContent=p.right;r.dataset.formula=p.right;r.dataset.side='right';
+  r.onclick=()=>matchClick(r,'right');matchRight.appendChild(r);
+});
+
+function matchClick(el,side){
+  if(el.classList.contains('done'))return;
+  if(side==='left'){
+    document.querySelectorAll('#match-left .match-item').forEach(x=>x.classList.remove('selected'));
+    el.classList.add('selected');matchSelected=el;
+  } else if(matchSelected){
+    const pairIdx=parseInt(matchSelected.dataset.pair);
+    const correctFormula=matchPairs[pairIdx].right;
+    const isMatch=el.dataset.formula===correctFormula;
+    if(isMatch){
+      matchSelected.classList.add('done','matched');el.classList.add('done','matched');
+      matchCorrect++;addScore(10);
+    } else {
+      matchSelected.classList.add('done','wrong');el.classList.add('done','wrong');
+      setTimeout(()=>{
+        matchSelected.classList.remove('done','wrong','selected');
+        el.classList.remove('done','wrong');
+      },700);
+    }
+    matchSelected.classList.remove('selected');matchSelected=null;
+    matchDone++;
+    document.getElementById('match-score').textContent=
+      `Совпадений: ${matchCorrect}/${matchPairs.length}`;
+    if(matchCorrect===matchPairs.length) document.getElementById('match-score').textContent+=' 🎉 Отлично!';
+  }
+}
+
+// ─── INPUT TASKS ─────────────────────────────────────
+const tasksData = [
+  {q:'Найди 20% от числа 150',ans:30,unit:'',diff:'e',hint:'150 × 20 ÷ 100'},
+  {q:'В классе 30 учеников. На урок пришли 80%. Сколько учеников пришло?',ans:24,unit:'уч.',diff:'e',hint:'30 × 80 ÷ 100'},
+  {q:'Из 40 вопросов Дима ответил на 28. Сколько процентов?',ans:70,unit:'%',diff:'e',hint:'28 ÷ 40 × 100'},
+  {q:'Велосипед стоит 5 000 руб. Скидка 15%. Сколько сэкономишь?',ans:750,unit:'руб.',diff:'m',hint:'5000 × 15 ÷ 100'},
+  {q:'После скидки 25% товар стоит 600 руб. Какова исходная цена?',ans:800,unit:'руб.',diff:'m',hint:'600 ÷ 75 × 100'},
+  {q:'В банке 10 000 руб. под 12% годовых. Сколько денег через год?',ans:11200,unit:'руб.',diff:'m',hint:'10000 + 10000 × 12 ÷ 100'},
+  {q:'Цену подняли на 20%, затем снизили на 20%. Итог в %% от начала:',ans:96,unit:'%',diff:'h',hint:'1,2 × 0,8 × 100'},
+  {q:'Смешали 100 г 10%-го и 200 г 20%-го раствора. Концентрация смеси:',ans:17,unit:'%',diff:'h',hint:'(100×0.1+200×0.2)/300×100 ≈'},
+];
+const tasksList=document.getElementById('tasks-list');
+tasksData.forEach((t,i)=>{
+  const dclass={'e':'diff-e','m':'diff-m','h':'diff-h'}[t.diff];
+  const dlabel={'e':'Лёгкий','m':'Средний','h':'Сложный'}[t.diff];
+  const div=document.createElement('div');div.className='task-block';
+  div.innerHTML=`
+    <span class="task-diff ${dclass}">${dlabel}</span>
+    <div class="task-q">${i+1}. ${t.q}</div>
+    <div class="task-input-row">
+      <input type="number" class="task-input" id="ti${i}" placeholder="?" onkeydown="if(event.key==='Enter')checkTask(${i},${t.ans})">
+      <span class="task-unit">${t.unit}</span>
+      <button class="btn sm" onclick="checkTask(${i},${t.ans})">✓</button>
+      <button class="btn sm ghost" onclick="showHint(${i},'${t.hint}')">Подсказка</button>
+    </div>
+    <div class="task-fb" id="tfb${i}"></div>
+  `;
+  tasksList.appendChild(div);
+});
+
+const taskDone={};
+function checkTask(i,ans){
+  if(taskDone[i])return;
+  const inp=document.getElementById('ti'+i);
+  const val=parseFloat(inp.value);
+  const fb=document.getElementById('tfb'+i);
+  if(isNaN(val)){fb.textContent='Введи число';fb.className='task-fb err';return;}
+  if(Math.abs(val-ans)<=0.6){
+    inp.classList.add('ok');fb.textContent='✅ Верно! +20 очков';fb.className='task-fb ok';
+    taskDone[i]=true;addScore(20);
+  } else {
+    inp.classList.add('err');fb.textContent=`❌ Нет. Правильно: ${ans}. Подсказка: ${tasksData[i].hint}`;
+    fb.className='task-fb err';
+    setTimeout(()=>{inp.classList.remove('err');},800);
+  }
+}
+function showHint(i,hint){
+  const fb=document.getElementById('tfb'+i);
+  fb.textContent='💡 '+hint;fb.className='task-fb';
+}
+
+// ─── SPEED ROUND ─────────────────────────────────────
+const speedQs=[
+  {q:'20% от 50 =',ans:10,opts:[10,5,15,20]},
+  {q:'50% от 80 =',ans:40,opts:[40,50,20,80]},
+  {q:'10% от 300 =',ans:30,opts:[30,3,300,13]},
+  {q:'25% от 200 =',ans:50,opts:[50,25,75,40]},
+  {q:'75% от 100 =',ans:75,opts:[75,25,50,100]},
+  {q:'5% от 600 =',ans:30,opts:[30,60,5,300]},
+  {q:'1% от 400 =',ans:4,opts:[4,40,14,0.4]},
+  {q:'40% от 250 =',ans:100,opts:[100,40,25,110]},
+  {q:'15 это сколько % от 60?',ans:25,opts:[25,15,30,4]},
+  {q:'30 это сколько % от 150?',ans:20,opts:[20,30,15,5]},
+  {q:'12 = 25% от …?',ans:48,opts:[48,3,12,24]},
+  {q:'50 = 10% от …?',ans:500,opts:[500,50,5,5000]},
+  {q:'100% от 777 =',ans:777,opts:[777,77,700,7770]},
+  {q:'0% от 99 999 =',ans:0,opts:[0,99,999,100]},
+  {q:'200% от 50 =',ans:100,opts:[100,200,50,25]},
+];
+let spTimer=null,spIdx=0,spScore=0,spCorrect=0,spWrong=0,spRunning=false,spSec=60;
+let shuffledSp=[...speedQs].sort(()=>Math.random()-.5);
+
+function startSpeed(){
+  document.getElementById('speed-start-btn').style.display='none';
+  document.getElementById('speed-result').classList.remove('show');
+  document.getElementById('speed-q').style.display='block';
+  document.getElementById('speed-opts').style.display='grid';
+  document.getElementById('speed-info').textContent='';
+  spIdx=0;spScore=0;spCorrect=0;spWrong=0;spSec=60;spRunning=true;
+  shuffledSp=[...speedQs].sort(()=>Math.random()-.5);
+  showSpeedQ();
+  spTimer=setInterval(()=>{
+    spSec--;document.getElementById('speed-timer').textContent=spSec;
+    if(spSec<=0){clearInterval(spTimer);endSpeed();}
+  },1000);
+}
+
+function showSpeedQ(){
+  const q=shuffledSp[spIdx%shuffledSp.length];
+  document.getElementById('speed-q').textContent=q.q;
+  const opts=document.getElementById('speed-opts');
+  opts.innerHTML='';
+  [...q.opts].sort(()=>Math.random()-.5).forEach(o=>{
+    const b=document.createElement('button');
+    b.className='speed-opt';b.textContent=o;
+    b.onclick=()=>speedAnswer(b,o,q.ans,q);
+    opts.appendChild(b);
+  });
+}
+
+function speedAnswer(btn,val,ans,q){
+  if(!spRunning)return;
+  document.querySelectorAll('.speed-opt').forEach(b=>b.disabled=true);
+  if(val===ans){
+    btn.classList.add('c');spScore+=10;spCorrect++;addScore(10);
+  } else {
+    btn.classList.add('w');spScore=Math.max(0,spScore-5);spWrong++;addScore(-5);
+    document.querySelectorAll('.speed-opt').forEach(b=>{if(parseInt(b.textContent)===ans||b.textContent==ans)b.classList.add('c');});
+  }
+  setTimeout(()=>{spIdx++;showSpeedQ();},400);
+}
+
+function endSpeed(){
+  spRunning=false;
+  document.getElementById('speed-q').style.display='none';
+  document.getElementById('speed-opts').style.display='none';
+  const sr=document.getElementById('speed-result');
+  sr.classList.add('show');
+  document.getElementById('sr-score').textContent='Спринт: +'+spScore+' очков';
+  document.getElementById('sr-detail').textContent=`✅ Верных: ${spCorrect} &nbsp; ❌ Ошибок: ${spWrong}`;
+  document.getElementById('speed-start-btn').textContent='🔄 Ещё раз';
+  document.getElementById('speed-start-btn').style.display='inline-flex';
+  showFinal();
+}
+
+function showFinal(){
+  const f=document.getElementById('final-block');
+  f.classList.add('show');
+  const s=totalScore;
+  let emoji,title,sub;
+  if(s>=250){emoji='🏆';title='Мастер процентов!';sub='Отличная работа! Ты решил все задачи и прошёл спринт. Так держать!';}
+  else if(s>=150){emoji='🎯';title='Хороший результат!';sub='Почти всё верно. Повтори типы задач и попробуй ещё раз.';}
+  else{emoji='📚';title='Продолжай практиковаться';sub='Вернись к формулам и разбери примеры ещё раз — всё получится!';}
+  document.getElementById('f-emoji').textContent=emoji;
+  document.getElementById('f-title').textContent=title;
+  document.getElementById('f-score').textContent=s+' очков';
+  document.getElementById('f-sub').textContent=sub;
+}
+</script>
+</body>
+</html>
